@@ -1,7 +1,7 @@
 """Handles UI using the textual framework"""
 
 from textual.app import App, ComposeResult
-from textual.widgets import Footer, Header, Static
+from textual.widgets import Footer, Header, Static, DataTable
 from rich.table import Table
 
 from uptime import uptime
@@ -15,7 +15,7 @@ class ProcViewerApp(App):
     def compose(self) -> ComposeResult:
         """Create child widgets for the app"""
         yield Header()
-        yield ProccessWidget()
+        yield DataTable()
         yield Footer()
 
     def action_toggle_dark(self):
@@ -24,16 +24,16 @@ class ProcViewerApp(App):
             "textual-dark" if self.theme == "textual-light" else "textual-light"
         )
 
-class ProccessWidget(Static):
     def on_mount(self) -> None:
         processes = get_processes()
 
-        table = Table("PID", "Name", "State", "PPID", "Threads")
+        table = self.query_one(DataTable)
+        table.add_columns("PID", "Name", "State", "PPID", "Threads")
+        
 
         for process in processes:
             table.add_row(str(process.pid), process.name, process.state, str(process.ppid), str(process.threads))
 
-        self.update(table)
 
 class MemoryWidget(Static):
     def on_mount(self) -> None:
